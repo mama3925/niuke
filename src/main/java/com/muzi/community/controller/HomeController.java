@@ -30,7 +30,7 @@ public class HomeController {
 //      所以在thymeleaf中直接访问page对象中的数据
         page.setRows(discussPostService.findDiscussPostRows(0));
         page.setPath("/index");
-
+//tijiao
         List<DiscussPost> list = discussPostService.findDiscussPosts(0, page.getOffset(), page.getLimit());
         List<Map<String,Object>> discussPost= new ArrayList<>();
         if(list != null){
