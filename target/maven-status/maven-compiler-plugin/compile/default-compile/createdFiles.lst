@@ -1,0 +1,8 @@
+com\muzi\community\service\UserService.class
+com\muzi\community\service\DiscussPostService.class
+com\muzi\community\entity\DiscussPost.class
+com\muzi\community\entity\User.class
+com\muzi\community\dao\DiscussPostMapper.class
+com\muzi\community\NiukeApplication.class
+com\muzi\community\dao\UserMapper.class
+com\muzi\community\controller\HomeController.class
