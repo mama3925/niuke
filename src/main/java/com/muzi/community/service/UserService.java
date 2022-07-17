@@ -1,6 +1,8 @@
 package com.muzi.community.service;
 
+import com.muzi.community.dao.LoginTicketMapper;
 import com.muzi.community.dao.UserMapper;
+import com.muzi.community.entity.LoginTicket;
 import com.muzi.community.entity.User;
 import com.muzi.community.util.CommunityConstant;
 import com.muzi.community.util.CommunityUtil;
@@ -11,6 +13,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.thymeleaf.TemplateEngine;
 import org.thymeleaf.context.Context;
+import sun.security.krb5.internal.Ticket;
 
 import java.util.*;
 
@@ -26,6 +29,8 @@ public class UserService implements CommunityConstant {
     private String domain;
     @Value("${server.servlet.context-path}")
     private String contextPath;
+    @Autowired
+    private LoginTicketMapper loginTicketMapper;
 
     public User findUserById(int userId){
         return userMapper.selectById(userId);
@@ -90,5 +95,49 @@ public class UserService implements CommunityConstant {
         }else {
             return ACTIVATION_FAILURE;
         }
+    }
+
+//    用户登录
+    public Map<String,Object> login(String username,String password,int expiredSeconds){
+        HashMap<String, Object> map = new HashMap<>();
+//        控制处理
+        if(StringUtils.isBlank(username)){
+            map.put("usernameMsg","用户名不能为空！");
+            return map;
+        }
+        if(StringUtils.isBlank(password)){
+            map.put("passwordMsg","密码不能为空！");
+            return map;
+        }
+//        验证账号
+        User user = userMapper.selectByName(username);
+        if(user==null){
+            map.put("usernameMsg","该账号不存在");
+            return map;
+        }
+//        验证状态是否激活
+        if(user.getStatus()==0){
+            map.put("usernameMsg","该账号未激活");
+            return map;
+        }
+//        验证密码
+        password=CommunityUtil.md5(password+user.getSalt());
+        if(!password.equals(user.getPassword())){
+            map.put("passwordMsg","密码不正确");
+            return map;
+        }
+//        生成登录凭证
+        LoginTicket loginTicket = new LoginTicket();
+        loginTicket.setUserId(user.getId());
+        loginTicket.setTicket(CommunityUtil.generateUUID());
+        loginTicket.setStatus(0);
+        loginTicket.setExpired(new Date(System.currentTimeMillis()+expiredSeconds*1000));
+        loginTicketMapper.insertLoginTicket(loginTicket);
+        map.put("ticket",loginTicket.getTicket());
+        return map;
+    }
+//    退出登录
+    public void logout(String ticker){
+        loginTicketMapper.updateStatus(ticker,1);
     }
 }
