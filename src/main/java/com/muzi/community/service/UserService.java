@@ -140,4 +140,8 @@ public class UserService implements CommunityConstant {
     public void logout(String ticker){
         loginTicketMapper.updateStatus(ticker,1);
     }
+//    查询登录凭证
+    public LoginTicket findLoginTicket(String ticket){
+        return loginTicketMapper.selectTicket(ticket);
+    }
 }
