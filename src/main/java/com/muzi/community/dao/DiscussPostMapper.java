@@ -16,6 +16,8 @@ public interface DiscussPostMapper {
     int insertDiscussPost(DiscussPost discussPost);
 //    查看帖子详情
        DiscussPost selectDiscussPostById(int id);
+//       增加帖子
+    int updateCommentCount(int id,int commentCount);
 
 
 
